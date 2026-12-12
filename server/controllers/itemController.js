@@ -112,7 +112,7 @@ exports.createItem = async (req, res) => {
 exports.getItems = async (req, res) => {
   try {
     const items = await Item.find()
-      .populate("reportedBy", "name email")
+      .populate("reportedBy", "name")
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
@@ -124,6 +124,70 @@ exports.getItems = async (req, res) => {
       message: "Unable to fetch items. Please try again later.",
     });
   }
+};
+
+// Common lost-and-found synonyms. Keys are the STEMMED forms
+// (synonym lookup runs after stemming in normalizeWord); values are
+// arbitrary canonical tokens - only equality matters, not the wording.
+const SYNONYM_MAP = {
+  mobile: "phone",
+  cellphone: "phone",
+  smartphone: "phone",
+  charg: "charger",
+  charge: "charger",
+  cable: "charger",
+  cord: "charger",
+  notebook: "diary",
+  journal: "diary",
+  flask: "bottle",
+  spectacle: "glass",
+  spec: "glass",
+  earphone: "earbud",
+  handbag: "bag",
+  tiffin: "lunchbox",
+  waterbottle: "bottle",
+};
+
+// Safe light stemming: strip a few common suffixes only.
+// Short words (<= 3 chars) and words ending in "is" (e.g. the
+// stopword "this") are left untouched, so getWords can safely
+// normalize tokens before applying its stopword/length filter.
+const stemWord = (word) => {
+  if (word.length <= 3 || word.endsWith("is")) {
+    return word;
+  }
+
+  if (word.endsWith("ies") && word.length > 4) {
+    return `${word.slice(0, -3)}y`;
+  }
+
+  if (word.endsWith("ing") && word.length > 5) {
+    return word.slice(0, -3);
+  }
+
+  if (word.endsWith("ed") && word.length > 5) {
+    return word.slice(0, -2);
+  }
+
+  if (
+    word.endsWith("es") &&
+    word.length > 4 &&
+    /(?:s|x|z|ch|sh)$/.test(word.slice(0, -2))
+  ) {
+    return word.slice(0, -2);
+  }
+
+  if (word.endsWith("s") && !word.endsWith("ss") && word.length > 3) {
+    return word.slice(0, -1);
+  }
+
+  return word;
+};
+
+// Stem a token, then map known synonyms to their canonical form.
+const normalizeWord = (word) => {
+  const stemmedWord = stemWord(word);
+  return SYNONYM_MAP[stemmedWord] || stemmedWord;
 };
 
 // Convert text into searchable words
@@ -138,12 +202,17 @@ const getWords = (text) => {
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
+    .map(normalizeWord)
     .filter(
       (word) => word.length > 1 && !ignoredWords.includes(word)
     );
 };
 
-// Calculate text similarity using common words
+// Calculate text similarity using the overlap coefficient:
+// |intersection| / min(|set1|, |set2|) over the normalized token
+// sets from getWords(). Unlike Jaccard, a short description fully
+// contained in a longer one scores 1 rather than being penalized
+// for the extra words. Returns 0 if either set is empty.
 const calculateSimilarity = (text1, text2) => {
   const words1 = new Set(getWords(text1));
   const words2 = new Set(getWords(text2));
@@ -158,11 +227,37 @@ const calculateSimilarity = (text1, text2) => {
 
   return (
     commonWords.length /
-    new Set([...words1, ...words2]).size
+    Math.min(words1.size, words2.size)
   );
 };
 
+// Date similarity: linear decay over 90 days, clamped to [0, 1].
+// Same day -> 1, 45 days apart -> 0.5, 90+ days apart -> 0.
+// Invalid or missing dates yield a neutral 0.5 instead of failing.
+const calculateDateScore = (date1, date2) => {
+  if (date1 == null || date2 == null) {
+    return 0.5;
+  }
+  const time1 = new Date(date1).getTime();
+  const time2 = new Date(date2).getTime();
+
+  if (Number.isNaN(time1) || Number.isNaN(time2)) {
+    return 0.5;
+  }
+
+  const daysApart = Math.abs(time1 - time2) / (1000 * 60 * 60 * 24);
+  const score = 1 - daysApart / 90;
+
+  return Math.max(0, Math.min(1, score));
+};
+
 // Find possible matching items
+exports.stemWord = stemWord;
+exports.normalizeWord = normalizeWord;
+exports.getWords = getWords;
+exports.calculateSimilarity = calculateSimilarity;
+exports.calculateDateScore = calculateDateScore;
+
 exports.getSmartMatches = async (req, res) => {
   try {
     const { itemId } = req.params;
@@ -187,7 +282,6 @@ exports.getSmartMatches = async (req, res) => {
     const candidates = await Item.find({
       _id: { $ne: currentItem._id },
       type: oppositeType,
-      category: currentItem.category,
       status: "Active",
     }).populate("reportedBy", "name");
 
@@ -207,19 +301,35 @@ exports.getSmartMatches = async (req, res) => {
         candidate.location
       );
 
+      const dateScore = calculateDateScore(
+        currentItem.date,
+        candidate.date
+      );
+
+      const categoryBonus =
+        candidate.category === currentItem.category ? 10 : 0;
+
       const score =
-        titleScore * 50 +
-        descriptionScore * 30 +
-        locationScore * 20;
+        titleScore * 40 +
+        descriptionScore * 27 +
+        locationScore * 13 +
+        dateScore * 10 +
+        categoryBonus;
 
       return {
+        titleScore,
+        descriptionScore,
         item: candidate,
-        matchingScore: Math.round(score),
+        matchingScore: Math.round(Math.max(0, Math.min(100, score))),
       };
     });
 
     const filteredMatches = matches
-      .filter((match) => match.matchingScore >= 10)
+      .filter(
+        (match) =>
+          match.matchingScore >= 25 &&
+          (match.titleScore > 0 || match.descriptionScore > 0)
+      )
       .sort(
         (a, b) => b.matchingScore - a.matchingScore
       );
@@ -228,7 +338,10 @@ exports.getSmartMatches = async (req, res) => {
       message: "Smart matching completed successfully.",
       searchedItem: currentItem.title,
       totalMatches: filteredMatches.length,
-      matches: filteredMatches,
+      matches: filteredMatches.map((match) => ({
+        item: match.item,
+        matchingScore: match.matchingScore,
+      })),
     });
   } catch (error) {
     return res.status(500).json({

@@ -127,4 +127,28 @@ describe("Items API Tests", () => {
     assert.equal(response.body.count, 1);
     assert.equal(response.body.items[0].title, "Blue Water Bottle");
   });
+
+  it("should not expose reporter email in public items list", async () => {
+    const user = await User.create({
+      name: "Privacy Test User",
+      email: "privacy@example.com",
+      password: "Test123456",
+    });
+
+    await Item.create({
+      title: "Privacy Test Item",
+      description: "An item used to verify reporter privacy.",
+      category: "Accessories",
+      type: "Found",
+      location: "College Library",
+      date: new Date("2026-12-10"),
+      reportedBy: user._id,
+    });
+
+    const response = await request(app).get("/api/items");
+
+    assert.equal(response.status, 200);
+    assert.equal(response.body.items[0].reportedBy.name, "Privacy Test User");
+    assert.equal(response.body.items[0].reportedBy.email, undefined);
+  });
 });
