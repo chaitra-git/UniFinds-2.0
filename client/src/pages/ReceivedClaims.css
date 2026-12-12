@@ -1,0 +1,228 @@
+
+.received-page {
+  min-height: 100vh;
+  background: #f7f8fc;
+  color: #20243a;
+}
+
+.received-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 7%;
+  background: #ffffff;
+  border-bottom: 1px solid #e8eaf0;
+}
+
+.received-logo {
+  font-size: 24px;
+  font-weight: 800;
+  color: #252b55;
+  text-decoration: none;
+}
+
+.received-back {
+  text-decoration: none;
+  color: #555d7a;
+  font-weight: 600;
+}
+
+.received-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 55px 24px;
+}
+
+.received-heading {
+  margin-bottom: 35px;
+}
+
+.received-eyebrow {
+  color: #6558d3;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.received-heading h1 {
+  font-size: 38px;
+  margin: 12px 0;
+  color: #20243a;
+}
+
+.received-heading p {
+  color: #777e94;
+  font-size: 15px;
+}
+
+.received-list {
+  display: grid;
+  gap: 22px;
+}
+
+.received-card {
+  background: #ffffff;
+  border: 1px solid #e8eaf0;
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 5px 20px rgba(30, 35, 70, 0.04);
+}
+
+.received-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.received-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #898fa5;
+  letter-spacing: 1px;
+}
+
+.received-card h2 {
+  font-size: 22px;
+  margin: 8px 0 0;
+}
+
+.received-status {
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.received-status.pending {
+  background: #fff3d6;
+  color: #a36b00;
+}
+
+.received-status.approved {
+  background: #dcf8e9;
+  color: #16834b;
+}
+
+.received-status.rejected {
+  background: #ffe4e4;
+  color: #c33b3b;
+}
+
+.received-details {
+  display: grid;
+  gap: 9px;
+  padding: 18px;
+  background: #f8f8fc;
+  border-radius: 10px;
+}
+
+.received-details p {
+  margin: 0;
+  font-size: 14px;
+  color: #626981;
+}
+
+.received-message {
+  margin-top: 20px;
+  padding: 16px;
+  border-left: 3px solid #6558d3;
+  background: #f8f7ff;
+  border-radius: 6px;
+}
+
+.received-message strong {
+  font-size: 13px;
+}
+
+.received-message p {
+  margin-bottom: 0;
+  color: #626981;
+  line-height: 1.6;
+}
+
+.received-date {
+  font-size: 12px;
+  color: #9298aa;
+  margin-top: 18px;
+}
+
+.received-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.received-actions button {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.received-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.approve-btn {
+  background: #16834b;
+  color: #ffffff;
+}
+
+.reject-btn {
+  background: #fff0f0;
+  color: #c33b3b;
+}
+
+.received-empty {
+  text-align: center;
+  padding: 65px 20px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e8eaf0;
+}
+
+.received-empty p {
+  color: #777e94;
+}
+
+.received-browse {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 12px 22px;
+  border-radius: 9px;
+  background: #6558d3;
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.received-error {
+  color: #c33b3b;
+}
+
+@media (max-width: 600px) {
+  .received-container {
+    padding: 35px 16px;
+  }
+
+  .received-heading h1 {
+    font-size: 29px;
+  }
+
+  .received-card {
+    padding: 18px;
+  }
+
+  .received-actions {
+    flex-direction: column;
+  }
+
+  .received-actions button {
+    width: 100%;
+  }
+}

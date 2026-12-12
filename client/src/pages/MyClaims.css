@@ -1,0 +1,169 @@
+
+.my-claims-page {
+  min-height: 100vh;
+  background: #f5f8f6;
+  color: #18352a;
+}
+
+.claims-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 8%;
+  background: white;
+  border-bottom: 1px solid #e5eee8;
+}
+
+.claims-logo {
+  font-size: 24px;
+  font-weight: 800;
+  color: #176b45;
+  text-decoration: none;
+}
+
+.back-link {
+  text-decoration: none;
+  color: #176b45;
+  font-weight: 600;
+}
+
+.claims-container {
+  max-width: 1000px;
+  margin: 50px auto;
+  padding: 0 24px;
+}
+
+.claims-heading {
+  margin-bottom: 32px;
+}
+
+.claims-eyebrow,
+.claim-label {
+  color: #168354;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.claims-heading h1 {
+  font-size: 36px;
+  margin: 10px 0;
+}
+
+.claims-heading p {
+  color: #718078;
+}
+
+.claims-list {
+  display: grid;
+  gap: 20px;
+}
+
+.claim-card,
+.empty-claims {
+  background: white;
+  padding: 26px;
+  border: 1px solid #e4eee7;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(20, 70, 45, 0.04);
+}
+
+.claim-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.claim-card h2 {
+  font-size: 22px;
+  margin: 8px 0;
+}
+
+.claim-status {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff4d8;
+  color: #946200;
+}
+
+.claim-status.approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.claim-status.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.claim-message {
+  color: #5e7066;
+  line-height: 1.6;
+  margin: 18px 0;
+}
+
+.claim-item-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  color: #60766a;
+  font-size: 14px;
+}
+
+.claim-date {
+  color: #89958e;
+  font-size: 13px;
+  margin-top: 20px;
+}
+
+.empty-claims {
+  text-align: center;
+  padding: 55px 20px;
+}
+
+.empty-claims p {
+  color: #718078;
+}
+
+.browse-claims-btn {
+  display: inline-block;
+  background: #176b45;
+  color: white;
+  padding: 12px 22px;
+  margin-top: 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.claims-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .claims-navbar {
+    padding: 18px 5%;
+  }
+
+  .claims-container {
+    margin-top: 30px;
+  }
+
+  .claims-heading h1 {
+    font-size: 29px;
+  }
+
+  .claim-card {
+    padding: 20px;
+  }
+
+  .claim-card-top {
+    align-items: flex-start;
+  }
+}

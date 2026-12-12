@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:5000/api/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"testuser@gmail.com\",\r
+
+    \  \"password\": \"Test123456\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0gg7}}"
+order: 1000
